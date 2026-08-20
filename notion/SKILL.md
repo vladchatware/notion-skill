@@ -392,10 +392,12 @@ ntn workers deploy          # prompts to authenticate on first run
 ntn workers exec sayHello -d '{"name": "World"}'
 ```
 
-`src/index.ts` exports a single `Worker` instance:
+`src/index.ts` exports a single `Worker` instance; capabilities are registered
+with `worker.tool(...)`, `worker.sync(...)`, and `worker.webhook(...)`:
 
 ```typescript
 import { Worker } from "@notionhq/workers";
+import { j } from "@notionhq/workers/schema-builder";
 
 const worker = new Worker();
 export default worker;
@@ -403,12 +405,9 @@ export default worker;
 worker.tool("sayHello", {
   title: "Say Hello",
   description: "Returns a friendly greeting",
-  schema: {
-    type: "object",
-    properties: { name: { type: "string" } },
-    required: ["name"],
-    additionalProperties: false,
-  },
+  schema: j.object({
+    name: j.string().describe("Who to greet"),
+  }),
   execute: ({ name }) => `Hello, ${name}!`,
 });
 ```
@@ -417,6 +416,67 @@ worker.tool("sayHello", {
 It creates a new worker when `workers.json` is missing, otherwise updates it
 (`--name` is required when creating, forbidden when updating). Worker IDs
 resolve from `--worker-id`, then `workers.json` in the current directory.
+
+### Writing tools
+
+Build the input schema with the `j` schema builder from
+`@notionhq/workers/schema-builder` — it generates the JSON Schema and types
+the `execute` input. It marks properties required and sets
+`additionalProperties: false`; make optional fields `.nullable()` and handle
+them explicitly in `execute`.
+
+```typescript
+worker.tool("searchTickets", {
+  title: "Search Tickets",
+  description: "Search the support queue for the user's tickets.",
+  schema: j.object({
+    query: j.string().describe("The search query."),
+    limit: j.number().describe("Max results to return.").nullable(),
+    status: j.enum("open", "closed").describe("Status to search."),
+  }),
+  outputSchema: j.object({
+    results: j.array(j.object({
+      id: j.string().describe("The ticket ID."),
+      title: j.string().describe("The ticket title."),
+      url: j.string().describe("A URL for the ticket."),
+    })),
+  }),
+  execute: async ({ query, limit }) => {
+    const tickets = await searchTickets({ query, limit: limit ?? 10 });
+    return { results: tickets };
+  },
+});
+```
+
+- **Title / description** — keep the title short; write the description as an
+  instruction boundary (what it does and when to use it). Narrow beats broad.
+- **`.describe()` every field** — field descriptions tell the agent what each
+  value means.
+- **Structured output** — return JSON-serialisable objects (not just strings);
+  add `outputSchema` when the shape is predictable so the worker validates it.
+- **Read-only tools** — set `hints: { readOnlyHint: true }` when there are no
+  side effects. They can be auto-executed without prompting; unmarked tools
+  are treated as writes and ask the agent's user for permission.
+- **Calling Notion / external APIs** — `execute(input, context)` gives you
+  `context.notion`, a preauthenticated Notion SDK client with the same
+  permissions as the Custom Agent running the tool. For external APIs use
+  worker secrets (`process.env`, set via `ntn workers env set`) or OAuth.
+
+### Test tools locally
+
+Run a capability against your local code with `--local` before deploying:
+
+```bash
+ntn workers exec lookupCustomer --local -d '{"email":"ada@example.com"}'
+ntn workers exec lookupCustomer --local --dotenv .env.local -d '{"email":"ada@example.com"}'
+ntn workers exec lookupCustomer --local --no-dotenv -d '{"email":"ada@example.com"}'
+```
+
+The CLI loads `.env` by default. Note: the runtime's preauthenticated Notion
+client is NOT available locally — set `NOTION_API_TOKEN` (a personal access
+token) in `.env` so the SDK client works during local testing. After
+deploying, run the hosted version with the same command minus `--local`, then
+add the tool to a Notion Custom Agent from its tool configuration.
 
 ### Lifecycle commands
 
@@ -427,7 +487,7 @@ ntn workers list                       # alias: ls
 ntn workers get [worker-id]            # details for one worker
 ntn workers create --name <name>       # create without deploying code
 ntn workers delete [worker-id]         # alias: rm (--yes to skip prompt)
-ntn workers exec <key> -d '{"...":...}'# run a capability (--stream, --local)
+ntn workers exec <key> -d '{"...":...}'# run a capability (--local to test locally)
 ntn workers capabilities list          # deployed capabilities
 ntn workers tui                        # interactive terminal UI
 ```

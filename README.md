@@ -92,7 +92,13 @@ ntn workers exec sayHello -d '{"name": "World"}'   # run the sample tool
 
 The scaffold exports one `Worker` from `src/index.ts`; capabilities are
 registered with `worker.tool(...)`, `worker.sync(...)`, and
-`worker.webhook(...)` from `@notionhq/workers`.
+`worker.webhook(...)` from `@notionhq/workers`. Tool inputs use the `j`
+schema builder (`@notionhq/workers/schema-builder`); mark side-effect-free
+tools with `hints: { readOnlyHint: true }` and use `context.notion` inside
+`execute` to call the Notion SDK with the agent's permissions. Test locally
+first with `ntn workers exec <key> --local` (loads `.env`; set
+`NOTION_API_TOKEN` there since the runtime Notion client isn't available
+locally).
 
 ### Lifecycle
 
