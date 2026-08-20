@@ -26,21 +26,6 @@ This symlinks `notion/` into your agent's skill directory (opencode by
 default; `-a opencode` to be explicit, `-g` for a global install, `--copy`
 for copies instead of symlinks). Restart opencode so the skill is loaded.
 
-### Manual install (alternative)
-
-Skip the CLI and add the skill path to your opencode config instead. Copy
-`opencode.example.json` into `opencode.json` (project or global), or merge
-just the `skills` block manually:
-
-```json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "skills": {
-    "paths": ["~/Projects/notion-skill/notion"]
-  }
-}
-```
-
 The skill folder is `notion/` inside the repo — the skill name `notion` must
 match its folder name.
 
