@@ -14,39 +14,49 @@ Built and verified against Notion's current docs
 
 ## Install
 
-1. Clone this repo somewhere stable, e.g. `~/Projects/notion-skill`.
+Install the skill with the skills CLI:
 
-2. Add the skill path to your opencode config. Copy `opencode.example.json`
-   into `opencode.json` (project or global), or merge just the `skills` block
-   manually:
+```bash
+bunx skills add vladchatware/notion-skill --skill notion
+# no Bun? npx works the same:
+npx skills add vladchatware/notion-skill --skill notion
+```
 
-   ```json
-   {
-     "$schema": "https://opencode.ai/config.json",
-     "skills": {
-       "paths": ["~/Projects/notion-skill/notion"]
-     }
-   }
-   ```
+This symlinks `notion/` into your agent's skill directory (opencode by
+default; `-a opencode` to be explicit, `-g` for a global install, `--copy`
+for copies instead of symlinks). Restart opencode so the skill is loaded.
 
-   The skill folder is `notion/` inside the repo — the skill name `notion`
-   must match its folder name.
+### Manual install (alternative)
 
-3. Install and authenticate the CLI once, outside opencode:
+Skip the CLI and add the skill path to your opencode config instead. Copy
+`opencode.example.json` into `opencode.json` (project or global), or merge
+just the `skills` block manually:
 
-   ```bash
-   curl -fsSL https://ntn.dev | bash   # or: npm install --global ntn
-   ntn login                            # browser auth (keychain)
-   ntn doctor                           # verify auth + network
-   ```
+```json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": {
+    "paths": ["~/Projects/notion-skill/notion"]
+  }
+}
+```
 
-   For headless/CI use a personal access token:
+The skill folder is `notion/` inside the repo — the skill name `notion` must
+match its folder name.
 
-   ```bash
-   export NOTION_API_TOKEN=ntn_xxx...
-   ```
+### Authenticate the CLI once, outside opencode
 
-4. Restart opencode so the config is reloaded.
+```bash
+curl -fsSL https://ntn.dev | bash   # or: npm install --global ntn
+ntn login                            # browser auth (keychain)
+ntn doctor                           # verify auth + network
+```
+
+For headless/CI use a personal access token:
+
+```bash
+export NOTION_API_TOKEN=ntn_xxx...
+```
 
 ## Use
 
