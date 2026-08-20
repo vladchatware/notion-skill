@@ -17,14 +17,17 @@ Built and verified against Notion's current docs
 Install the skill with the skills CLI:
 
 ```bash
-bunx skills add vladchatware/notion-skill --skill notion
+bunx skills add vladchatware/notion-skill
 # no Bun? npx works the same:
-npx skills add vladchatware/notion-skill --skill notion
+npx skills add vladchatware/notion-skill
 ```
 
-This symlinks `notion/` into your agent's skill directory (opencode by
+This symlinks the repo's skills into your agent's skill directory (opencode by
 default; `-a opencode` to be explicit, `-g` for a global install, `--copy`
-for copies instead of symlinks). Restart opencode so the skill is loaded.
+for copies instead of symlinks). Without a `--skill` flag it installs every
+skill in the package — which is just `notion` — so
+`--skill notion` is the explicit equivalent once the repo grows more skills.
+Restart opencode so the skill is loaded.
 
 The skill folder is `notion/` inside the repo — the skill name `notion` must
 match its folder name.
