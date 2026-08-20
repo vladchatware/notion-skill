@@ -18,8 +18,6 @@ Install the skill with the skills CLI:
 
 ```bash
 bunx skills add vladchatware/notion-skill
-# no Bun? npx works the same:
-npx skills add vladchatware/notion-skill
 ```
 
 This symlinks the repo's skills into your agent's skill directory (opencode by
