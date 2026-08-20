@@ -72,6 +72,53 @@ The skill teaches the agent the CLI's auth model, inline request syntax, the
 page/data-source/file subcommands, Notion-flavored markdown, and Workers
 deployment.
 
+## Notion Workers
+
+Workers are TypeScript programs Notion hosts for you — small services that
+extend Notion with **tools** (callable by Notion's Custom Agents / AI),
+**syncs** (pull external data into Notion databases on a schedule), and
+**webhooks** (receive HTTP events from GitHub, Stripe, etc. and act in
+Notion). Requires Node.js 22+ / npm 10+.
+
+### Quickstart
+
+```bash
+ntn workers new my-worker     # scaffold a project
+cd my-worker
+# edit src/index.ts — export a single Worker instance
+ntn workers deploy            # build + upload (authenticates on first run)
+ntn workers exec sayHello -d '{"name": "World"}'   # run the sample tool
+```
+
+The scaffold exports one `Worker` from `src/index.ts`; capabilities are
+registered with `worker.tool(...)`, `worker.sync(...)`, and
+`worker.webhook(...)` from `@notionhq/workers`.
+
+### Lifecycle
+
+```bash
+ntn workers list                        # alias: ls
+ntn workers get [worker-id]             # details for one worker
+ntn workers capabilities list           # deployed capabilities
+ntn workers delete [worker-id]          # alias: rm
+ntn workers exec <key> -d '{"...":...}' # run a capability (--stream, --local)
+
+ntn workers sync trigger <key>          # run a sync now (--preview to dry-run)
+ntn workers sync status                 # live status (--no-watch)
+ntn workers sync pause <key> / resume <key>
+
+ntn workers env set KEY=VALUE...        # secrets (write-only)
+ntn workers env list / unset <key> / pull / push
+
+ntn workers oauth start <key>           # connect an external provider
+ntn workers runs list / runs logs <run-id>
+ntn workers webhooks list               # webhook URLs (keep these secret)
+```
+
+Worker IDs resolve from `--worker-id`, then `workers.json` in the current
+directory. `attach`/`detach` for sync-bound databases prompts for
+confirmation — attaching can overwrite or delete rows in the target database.
+
 ## Development
 
 - `notion/SKILL.md` — the skill body (source of truth).
